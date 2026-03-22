@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAVE Works — Sites web sur mesure</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,200;0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:    #0a0a0a;
+    --dark:     #111111;
+    --surface:  #1a1a1a;
+    --surface2: #222222;
+    --orange:   #e85d20;
+    --orange2:  #ff7a3d;
+    --orange3:  #c44a10;
+    --orange-p: rgba(232,93,32,0.1);
+    --white:    #f5f3ef;
+    --white2:   #e0ddd8;
+    --gray:     #888580;
+    --gray2:    #555250;
+    --border:   rgba(255,255,255,0.06);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSEUR ── */
+  .cur {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--orange);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .2s, height .2s, background .2s;
+  }
+  .cur.big {
+    width: 48px; height: 48px;
+    background: transparent;
+    border: 1px solid rgba(232,93,32,0.5);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top:0; left:0; right:0; z-index:100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 56px;
+    height: 72px;
+    transition: background .4s, border-color .4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .nl-icon {
+    width: 32px; height: 32px;
+    background: var(--orange);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    flex-shrink: 0;
+    transition: background .25s;
+  }
+  .nav-logo:hover .nl-icon { background: var(--orange2); }
+  .nl-text {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: var(--white);
+  }
+  .nl-text span { color: var(--orange); }
+
+  .nav-links { display:flex; gap:36px; list-style:none; align-items:center; }
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--gray);
+    text-decoration: none;
+    transition: color .2s;
+    letter-spacing: 0.01em;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--orange) !important;
+    color: #fff !important;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-weight: 500 !important;
+    transition: background .25s, transform .2s !important;
+  }
+  .nav-cta:hover { background: var(--orange2) !important; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 56px 80px;
+  }
+
+  /* BG grille */
+  .hero-grid {
+    position: absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  /* Glow orange */
+  .hero-glow {
+    position: absolute;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(232,93,32,0.08) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+
+  /* Photo fond hero */
+  .hero-photo {
+    position: absolute;
+    right: 0; top: 0;
+    width: 55%; height: 100%;
+    background-image: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1400&q=85');
+    background-size: cover;
+    background-position: center;
+    mask-image: linear-gradient(to left, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 100%);
+    opacity: 0.3;
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--orange-p);
+    border: 1px solid rgba(232,93,32,0.2);
+    color: var(--orange2);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 4px;
+    margin-bottom: 28px;
+    width: fit-content;
+    opacity: 0;
+    animation: fadeUp .7s .2s forwards;
+  }
+  .hero-tag::before { content:''; width:6px; height:6px; background:var(--orange); border-radius:50%; }
+
+  .hero-title {
+    font-size: clamp(52px, 7vw, 104px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp .8s .4s forwards;
+  }
+  .hero-title .line2 {
+    display: block;
+    color: var(--orange);
+  }
+  .hero-title .line3 {
+    display: block;
+    -webkit-text-stroke: 1px rgba(245,243,239,0.2);
+    color: transparent;
+    font-weight: 700;
+  }
+
+  .hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 48px;
+    opacity: 0;
+    animation: fadeUp .7s .7s forwards;
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--gray);
+    max-width: 480px;
+  }
+  .hero-desc strong { color: var(--white); font-weight: 500; }
+
+  .hero-actions { display:flex; gap:12px; flex-shrink:0; }
+
+  .btn-orange {
+    background: var(--orange);
+    color: #fff;
+    padding: 15px 32px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .25s, transform .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-orange::after { content:'→'; }
+  .btn-orange:hover { background: var(--orange2); transform: translateY(-2px); }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--gray);
+    padding: 15px 32px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: none;
+    transition: border-color .25s, color .25s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); color: var(--white); }
+
+  /* Stats hero */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    border-top: 1px solid var(--border);
+    margin-top: 80px;
+    opacity: 0;
+    animation: fadeUp .7s 1s forwards;
+  }
+  .hs-cell {
+    padding: 32px 0;
+    border-right: 1px solid var(--border);
+    padding-right: 40px;
+  }
+  .hs-cell:first-child { padding-left: 0; }
+  .hs-cell:last-child { border-right: none; }
+  .hs-num {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--orange);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hs-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray2);
+  }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--orange);
+    padding: 14px 0;
+    overflow: hidden;
+  }
+  .ticker-track {
+    display: flex;
+    gap: 0;
+    animation: scrollLeft 24s linear infinite;
+    width: max-content;
+  }
+  .ti {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 28px;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .ti-sep { color: rgba(255,255,255,0.3); font-size: 18px; }
+
+  @keyframes scrollLeft {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── SERVICES ── */
+  .services { padding: 100px 56px; }
+
+  .s-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 64px;
+  }
+
+  .s-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s-eyebrow::before { content:''; display:block; width:16px; height:1px; background:var(--orange); }
+
+  .s-title {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .s-link {
+    font-size: 13px;
+    color: var(--gray);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color .25s, gap .25s;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--border);
+  }
+  .s-link::after { content:'→'; }
+  .s-link:hover { color: var(--orange); gap: 12px; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+
+  .svc-card {
+    background: var(--surface);
+    padding: 52px 48px;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: background .3s;
+    border-top: 2px solid transparent;
+  }
+  .svc-card:hover { background: var(--surface2); border-top-color: var(--orange); }
+
+  .svc-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gray2);
+    letter-spacing: 0.1em;
+    margin-bottom: 32px;
+  }
+
+  .svc-price-tag {
+    position: absolute;
+    top: 44px; right: 48px;
+    background: var(--orange-p);
+    border: 1px solid rgba(232,93,32,0.2);
+    color: var(--orange2);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .svc-name {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    transition: color .3s;
+  }
+  .svc-card:hover .svc-name { color: var(--orange); }
+
+  .svc-desc {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--gray);
+    margin-bottom: 32px;
+  }
+
+  .svc-features {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+  .sf {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(245,243,239,0.5);
+  }
+  .sf::before {
+    content:'✓';
+    width: 18px; height: 18px;
+    background: rgba(232,93,32,0.12);
+    border-radius: 3px;
+    color: var(--orange);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .svc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(232,93,32,0.3);
+    padding-bottom: 2px;
+    transition: gap .25s, border-color .25s;
+  }
+  .svc-btn::after { content:'→'; }
+  .svc-btn:hover { gap: 12px; border-color: var(--orange); }
+
+  /* ── PORTFOLIO ── */
+  .portfolio { padding: 0 56px 100px; }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 320px 240px;
+    gap: 3px;
+    margin-top: 64px;
+  }
+
+  .pf-item {
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+  }
+  .pf-item:nth-child(1) { grid-row: span 2; }
+
+  .pf-img {
+    position: absolute; inset:0;
+    background-size: cover;
+    background-position: center;
+    transition: transform .7s ease;
+  }
+  .pf-item:hover .pf-img { transform: scale(1.05); }
+
+  /* Photos portfolio de sites web */
+  .p1 .pf-img { background-image: url('https://images.unsplash.com/photo-1547658719-da2b51169166?w=900&q=85'); }
+  .p2 .pf-img { background-image: url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=700&q=85'); }
+  .p3 .pf-img { background-image: url('https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=700&q=85'); }
+  .p4 .pf-img { background-image: url('https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=700&q=85'); }
+  .p5 .pf-img { background-image: url('https://images.unsplash.com/photo-1561070791-2526d30994b5?w=700&q=85'); }
+
+  .pf-overlay {
+    position: absolute; inset:0;
+    background: rgba(10,10,10,0);
+    transition: background .4s;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px;
+  }
+  .pf-item:hover .pf-overlay { background: rgba(10,10,10,0.72); }
+
+  .pf-info {
+    transform: translateY(8px);
+    opacity: 0;
+    transition: all .35s;
+  }
+  .pf-item:hover .pf-info { transform: translateY(0); opacity:1; }
+
+  .pf-cat {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+  .pf-name {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: -0.01em;
+  }
+
+  /* Numéro */
+  .pf-num {
+    position: absolute;
+    top: 16px; left: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: rgba(245,243,239,0.3);
+  }
+
+  /* ── PROCESS ── */
+  .process {
+    padding: 100px 56px;
+    background: var(--dark);
+  }
+
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 3px;
+    margin-top: 64px;
+  }
+
+  .proc-step {
+    padding: 40px 32px;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: background .3s;
+    border-bottom: 2px solid transparent;
+  }
+  .proc-step:hover { background: var(--surface2); border-bottom-color: var(--orange); }
+
+  .ps-big {
+    font-size: 80px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: rgba(232,93,32,0.07);
+    line-height: 1;
+    position: absolute;
+    top: 8px; right: 12px;
+  }
+
+  .ps-icon { font-size: 24px; margin-bottom: 20px; margin-top: 36px; }
+
+  .ps-name {
+    font-size: 17px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: var(--white);
+    letter-spacing: -0.01em;
+  }
+  .ps-desc {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+
+  /* ── TÉMOIGNAGES ── */
+  .temos {
+    padding: 100px 56px;
+  }
+
+  .temos-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 3px;
+    margin-top: 64px;
+  }
+
+  .temo {
+    background: var(--surface);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: background .3s;
+  }
+  .temo:hover { background: var(--surface2); }
+  .temo::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transition: transform .4s;
+    transform-origin: left;
+  }
+  .temo:hover::before { transform: scaleX(1); }
+
+  .temo-stars {
+    color: var(--orange);
+    font-size: 14px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+  }
+
+  .temo-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--gray);
+    font-style: italic;
+    margin-bottom: 28px;
+  }
+
+  .temo-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ta-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--orange-p);
+    border: 1px solid rgba(232,93,32,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--orange);
+    flex-shrink: 0;
+  }
+  .ta-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 2px;
+  }
+  .ta-role {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--gray2);
+    text-transform: uppercase;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    margin: 3px 56px 3px;
+    background: var(--orange);
+    padding: 100px 80px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .cta-section::before {
+    content: 'MAVE';
+    position: absolute;
+    top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    font-size: 280px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: rgba(0,0,0,0.07);
+    line-height: 1;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .cta-tag {
+    display: inline-block;
+    background: rgba(0,0,0,0.1);
+    color: rgba(255,255,255,0.75);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .cta-title {
+    font-size: clamp(40px, 6vw, 76px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.0;
+    color: #fff;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .cta-sub {
+    font-size: 17px;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .cta-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .btn-white {
+    background: #fff;
+    color: var(--orange);
+    padding: 16px 40px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-white::after { content:'→'; }
+  .btn-white:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+
+  .btn-ghost-white {
+    border: 1.5px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 16px 40px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: none;
+    transition: border-color .25s;
+    display: inline-block;
+  }
+  .btn-ghost-white:hover { border-color: #fff; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    padding: 64px 56px 32px;
+    border-top: 1px solid var(--border);
+    margin-top: 3px;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .footer-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .fl-icon {
+    width: 32px; height: 32px;
+    background: var(--orange);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+  }
+  .fl-text {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: var(--white);
+  }
+  .fl-text span { color: var(--orange); }
+
+  .footer-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--gray2);
+    max-width: 240px;
+  }
+
+  .footer-col-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 20px;
+  }
+  .footer-col ul { list-style:none; }
+  .footer-col ul li {
+    font-size: 13px;
+    color: var(--gray2);
+    padding: 5px 0;
+    cursor: none;
+    transition: color .2s;
+  }
+  .footer-col ul li:hover { color: var(--white); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--gray2);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ── LIGNE ORANGE BAS NAV ── */
+  .nav-orange-line {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    opacity: 0;
+    transition: opacity .4s;
+  }
+  nav.scrolled .nav-orange-line { opacity: 0.4; }
+
+  /* ── REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .hero-photo { display: none; }
+    .hero-stats { grid-template-columns: 1fr 1fr; }
+    .services, .portfolio, .process, .temos { padding: 60px 24px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .portfolio-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .pf-item:nth-child(1) { grid-row: span 1; height: 240px; }
+    .pf-item { height: 200px; }
+    .process-grid { grid-template-columns: 1fr 1fr; }
+    .temos-grid { grid-template-columns: 1fr; }
+    .cta-section { margin: 3px 16px; padding: 60px 32px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+    footer { padding: 40px 24px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="nl-icon">M</div>
+    <div class="nl-text">MAVE<span>.</span>works</div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#contact" class="nav-cta">Devis gratuit</a></li>
+  </ul>
+  <div class="nav-orange-line"></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-photo"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Développeur web · Sites sur mesure · Paris</div>
+    <h1 class="hero-title">
+      Votre site web
+      <span class="line2">en 5 jours.</span>
+      <span class="line3">Codé à la main.</span>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">Pas de template, pas de Wix, pas d'abonnement caché. <strong>Du HTML/CSS pur</strong>, optimisé, rapide — et vous recevez les fichiers sources. À partir de <strong style="color:var(--orange)">49€</strong>.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-orange">Démarrer un projet</a>
+        <a href="#portfolio" class="btn-ghost">Voir le portfolio</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hs-cell">
+      <div class="hs-num">8+</div>
+      <div class="hs-label">Styles maîtrisés</div>
+    </div>
+    <div class="hs-cell" style="padding-left:40px">
+      <div class="hs-num">5j</div>
+      <div class="hs-label">Délai garanti</div>
+    </div>
+    <div class="hs-cell" style="padding-left:40px">
+      <div class="hs-num">100%</div>
+      <div class="hs-label">Sur mesure</div>
+    </div>
+    <div class="hs-cell" style="padding-left:40px">
+      <div class="hs-num">0€</div>
+      <div class="hs-label">D'abonnement mensuel</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ti">HTML / CSS <span class="ti-sep">✦</span></span>
+    <span class="ti">JavaScript <span class="ti-sep">✦</span></span>
+    <span class="ti">100% responsive <span class="ti-sep">✦</span></span>
+    <span class="ti">Site vitrine <span class="ti-sep">✦</span></span>
+    <span class="ti">Landing page <span class="ti-sep">✦</span></span>
+    <span class="ti">Livraison 5 jours <span class="ti-sep">✦</span></span>
+    <span class="ti">Fichiers sources inclus <span class="ti-sep">✦</span></span>
+    <span class="ti">Sans abonnement <span class="ti-sep">✦</span></span>
+    <span class="ti">HTML / CSS <span class="ti-sep">✦</span></span>
+    <span class="ti">JavaScript <span class="ti-sep">✦</span></span>
+    <span class="ti">100% responsive <span class="ti-sep">✦</span></span>
+    <span class="ti">Site vitrine <span class="ti-sep">✦</span></span>
+    <span class="ti">Landing page <span class="ti-sep">✦</span></span>
+    <span class="ti">Livraison 5 jours <span class="ti-sep">✦</span></span>
+    <span class="ti">Fichiers sources inclus <span class="ti-sep">✦</span></span>
+    <span class="ti">Sans abonnement <span class="ti-sep">✦</span></span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="s-header reveal">
+    <div>
+      <p class="s-eyebrow">Ce que je propose</p>
+      <h2 class="s-title">Mes services</h2>
+    </div>
+    <a href="#contact" class="s-link">Demander un devis</a>
+  </div>
+
+  <div class="services-grid">
+    <div class="svc-card reveal">
+      <div class="svc-num">01</div>
+      <div class="svc-price-tag">À partir de 49€</div>
+      <h3 class="svc-name">Site vitrine 1 page</h3>
+      <p class="svc-desc">Un site one-page complet, parfait pour les indépendants, artisans et commerçants qui veulent une présence professionnelle rapide et soignée.</p>
+      <div class="svc-features">
+        <div class="sf">Design unique adapté à votre activité</div>
+        <div class="sf">100% responsive — mobile, tablette, desktop</div>
+        <div class="sf">2 allers-retours de modifications inclus</div>
+        <div class="sf">Livraison en 5 jours ouvrés</div>
+        <div class="sf">Fichiers sources livrés</div>
+      </div>
+      <a href="#contact" class="svc-btn">Commander ce service</a>
+    </div>
+
+    <div class="svc-card reveal" style="transition-delay:.1s">
+      <div class="svc-num">02</div>
+      <div class="svc-price-tag">À partir de 89€</div>
+      <h3 class="svc-name">Site vitrine multi-pages</h3>
+      <p class="svc-desc">Un site complet jusqu'à 5 pages — idéal pour les entreprises, cabinets et professionnels qui veulent un rendu haut de gamme et une vraie présence digitale.</p>
+      <div class="svc-features">
+        <div class="sf">Jusqu'à 5 pages (accueil, services, à propos, contact...)</div>
+        <div class="sf">Navigation fluide entre les pages</div>
+        <div class="sf">Design premium adapté à votre secteur</div>
+        <div class="sf">Livraison en 7 jours ouvrés</div>
+        <div class="sf">Support 7 jours post-livraison</div>
+      </div>
+      <a href="#contact" class="svc-btn">Commander ce service</a>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="portfolio" id="portfolio">
+  <div class="s-header reveal">
+    <div>
+      <p class="s-eyebrow">Réalisations</p>
+      <h2 class="s-title">Portfolio</h2>
+    </div>
+  </div>
+
+  <div class="portfolio-grid">
+    <div class="pf-item p1 reveal">
+      <div class="pf-img"></div>
+      <span class="pf-num">01</span>
+      <div class="pf-overlay">
+        <div class="pf-info">
+          <div class="pf-cat">Site vitrine</div>
+          <div class="pf-name">Photographe — Dark premium</div>
+        </div>
+      </div>
+    </div>
+    <div class="pf-item p2 reveal" style="transition-delay:.08s">
+      <div class="pf-img"></div>
+      <span class="pf-num">02</span>
+      <div class="pf-overlay">
+        <div class="pf-info">
+          <div class="pf-cat">Site vitrine</div>
+          <div class="pf-name">Développeur — Tech moderne</div>
+        </div>
+      </div>
+    </div>
+    <div class="pf-item p3 reveal" style="transition-delay:.14s">
+      <div class="pf-img"></div>
+      <span class="pf-num">03</span>
+      <div class="pf-overlay">
+        <div class="pf-info">
+          <div class="pf-cat">Landing page</div>
+          <div class="pf-name">Coach — Nature & bien-être</div>
+        </div>
+      </div>
+    </div>
+    <div class="pf-item p4 reveal" style="transition-delay:.1s">
+      <div class="pf-img"></div>
+      <span class="pf-num">04</span>
+      <div class="pf-overlay">
+        <div class="pf-info">
+          <div class="pf-cat">Site vitrine</div>
+          <div class="pf-name">Agence — Créatif coloré</div>
+        </div>
+      </div>
+    </div>
+    <div class="pf-item p5 reveal" style="transition-delay:.18s">
+      <div class="pf-img"></div>
+      <span class="pf-num">05</span>
+      <div class="pf-overlay">
+        <div class="pf-info">
+          <div class="pf-cat">Site vitrine</div>
+          <div class="pf-name">Branding — Design éditorial</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="s-header reveal">
+    <div>
+      <p class="s-eyebrow">Comment ça se passe</p>
+      <h2 class="s-title">Le process</h2>
+    </div>
+  </div>
+  <div class="process-grid">
+    <div class="proc-step reveal">
+      <div class="ps-big">1</div>
+      <div class="ps-icon">📋</div>
+      <div class="ps-name">Commande & Brief</div>
+      <p class="ps-desc">Vous passez commande et remplissez un questionnaire simple (10 min). Je comprends votre activité, vos couleurs, votre style.</p>
+    </div>
+    <div class="proc-step reveal" style="transition-delay:.08s">
+      <div class="ps-big">2</div>
+      <div class="ps-icon">🎨</div>
+      <div class="ps-name">Design & Développement</div>
+      <p class="ps-desc">Je conçois et code votre site from scratch. Chaque ligne est pensée pour votre image et votre cible.</p>
+    </div>
+    <div class="proc-step reveal" style="transition-delay:.16s">
+      <div class="ps-big">3</div>
+      <div class="ps-icon">🔄</div>
+      <div class="ps-name">Révisions</div>
+      <p class="ps-desc">Je vous envoie une première version. Vous donnez vos retours — 2 tours de modifications inclus jusqu'à validation.</p>
+    </div>
+    <div class="proc-step reveal" style="transition-delay:.24s">
+      <div class="ps-big">4</div>
+      <div class="ps-icon">🚀</div>
+      <div class="ps-name">Livraison</div>
+      <p class="ps-desc">Fichiers sources + guide de mise en ligne. Support 7 jours inclus. Votre site vous appartient à 100%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section class="temos">
+  <div class="s-header reveal">
+    <div>
+      <p class="s-eyebrow">Avis clients</p>
+      <h2 class="s-title">Ce qu'ils disent</h2>
+    </div>
+  </div>
+  <div class="temos-grid">
+    <div class="temo reveal">
+      <div class="temo-stars">★★★★★</div>
+      <p class="temo-text">"Résultat bluffant pour le prix. Mon site a été livré en 4 jours, exactement dans l'ambiance que je voulais. Mes clients me complimentent tout le temps dessus."</p>
+      <div class="temo-author">
+        <div class="ta-avatar">SB</div>
+        <div>
+          <div class="ta-name">Sophie B.</div>
+          <div class="ta-role">Photographe — Site vitrine</div>
+        </div>
+      </div>
+    </div>
+    <div class="temo reveal" style="transition-delay:.1s">
+      <div class="temo-stars">★★★★★</div>
+      <p class="temo-text">"J'avais essayé de faire mon site sur Wix — une catastrophe. MAVE Works m'a livré quelque chose de propre, rapide, et qui me ressemble vraiment. Je reviens pour la v2."</p>
+      <div class="temo-author">
+        <div class="ta-avatar">TM</div>
+        <div>
+          <div class="ta-name">Thomas M.</div>
+          <div class="ta-role">Coach sportif — 5 pages</div>
+        </div>
+      </div>
+    </div>
+    <div class="temo reveal" style="transition-delay:.2s">
+      <div class="temo-stars">★★★★★</div>
+      <p class="temo-text">"Communication parfaite, délais tenus, design au-dessus de mes attentes. Pour le rapport qualité/prix, je n'ai rien trouvé de mieux sur Comeup. À recommander."</p>
+      <div class="temo-author">
+        <div class="ta-avatar">CL</div>
+        <div>
+          <div class="ta-name">Claire L.</div>
+          <div class="ta-role">Cabinet juridique — Multi-pages</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section" id="contact">
+  <div class="cta-tag reveal">Disponible pour de nouveaux projets</div>
+  <h2 class="cta-title reveal">Votre projet,<br>cette semaine.</h2>
+  <p class="cta-sub reveal">Décrivez-moi votre projet — je vous réponds sous 12h avec une estimation gratuite.</p>
+  <div class="cta-actions reveal">
+    <a href="mailto:contact@maveworks.fr" class="btn-white">Envoyer un message</a>
+    <a href="https://comeup.com" class="btn-ghost-white">Commander sur Comeup</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo-wrap">
+        <div class="fl-icon">M</div>
+        <div class="fl-text">MAVE<span>.</span>works</div>
+      </div>
+      <p class="footer-desc">Sites web sur mesure, codés à la main. Rapides, beaux, à vous. Paris & remote.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Services</div>
+      <ul>
+        <li>Site vitrine 1 page</li>
+        <li>Site vitrine multi-pages</li>
+        <li>Landing page</li>
+        <li>Redesign</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Portfolio</div>
+      <ul>
+        <li>Photographe</li>
+        <li>Restaurant</li>
+        <li>Coach & bien-être</li>
+        <li>Cabinet d'avocats</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Contact</div>
+      <ul>
+        <li>contact@maveworks.fr</li>
+        <li>Comeup · MAVE Works</li>
+        <li>Réponse sous 12h</li>
+        <li>Devis gratuit</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 MAVE Works — Tous droits réservés</span>
+    <span>Codé à la main · Avec passion · Paris</span>
+  </div>
+</footer>
+
+<script>
+  // Curseur
+  const cur = document.getElementById('cur');
+  let mx=0,my=0;
+  document.addEventListener('mousemove', e=>{
+    mx=e.clientX; my=e.clientY;
+    cur.style.left=mx+'px'; cur.style.top=my+'px';
+  });
+  document.querySelectorAll('a,button,.svc-card,.pf-item,.temo,.proc-step').forEach(el=>{
+    el.addEventListener('mouseenter',()=>cur.classList.add('big'));
+    el.addEventListener('mouseleave',()=>cur.classList.remove('big'));
+  });
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll',()=>{
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.07});
+  document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+</script>
+</body>
+</html>
